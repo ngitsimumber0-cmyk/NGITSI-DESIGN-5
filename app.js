@@ -62,7 +62,30 @@ function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;editId
 function deleteProduct(id){if(confirm("Supprimer ce produit ?")){products=products.filter(p=>p.id!==id);persist();renderProducts();renderAdmin();}}
 function renderAdmin(){$("adminProducts").innerHTML=products.map(p=>`<div class="admin-row"><span>${escapeHtml(p.name)}</span><span><button class="smallbtn" onclick="editProduct(${p.id})">Modifier</button><button class="smallbtn" onclick="deleteProduct(${p.id})">Supprimer</button></span></div>`).join("")||"Aucun produit.";}
 $("year").textContent=new Date().getFullYear();
-renderProducts();renderCart();
+renderProducts();renderCart()function renderAdmin(){
+ $("adminProducts").innerHTML=products.map(p=>`<div class="admin-row"><span>${escapeHtml(p.name)}</span><span><button class="smallbtn" onclick="editProduct(${p.id})">Modifier</button><button class="smallbtn" onclick="deleteProduct(${p.id})">Supprimer</button></span></div>`).join("")||"Aucun produit.";
+}function renderAdmin(){
+ $("adminProducts").innerHTML=`
+ <div class="admin-row">
+ <strong>Logo de NGITSI PRO</strong>
+ <input type="file" id="shopLogoFile" accept="image/*">
+ <button class="smallbtn" onclick="saveShopLogo()">Enregistrer le logo</button>
+ ${shopLogo?`<img src="${shopLogo}" width="100" alt="Logo NGITSI PRO">`:""}
+ </div>
+ `+products.map(p=>`<div class="admin-row"><span>${escapeHtml(p.name)}</span><span><button class="smallbtn" onclick="editProduct(${p.id})">Modifier</button><button class="smallbtn" onclick="deleteProduct(${p.id})">Supprimer</button></span></div>`).join("")||"Aucun produit.";
+}
+function saveShopLogo(){
+ const file=$("shopLogoFile").files[0];
+ if(!file){alert("Choisissez une image.");return;}
+ const reader=new FileReader();
+ reader.onload=()=>{
+ shopLogo=reader.result;
+ localStorage.setItem("ngp_logo",shopLogo);
+ alert("Logo enregistré sur cet appareil !");
+ renderAdmin();
+ };
+ reader.readAsDataURL(file);
+}$("adminProducts").innerHTML=
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
 let deferredPrompt;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("installBtn").classList.remove("hidden");});
